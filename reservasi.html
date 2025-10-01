@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservasi Meja</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/login.css">
+
+    <style>
+        /* Popup */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .popup-content {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            width: 300px;
+        }
+
+        .popup-content h2 {
+            margin: 0 0 10px;
+        }
+
+        .popup-content button {
+            background: #007bff;
+            border: none;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Section reservasi */
+        .reservation {
+            max-width: 500px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .reservation h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .reservation .input-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 8px;
+        }
+
+        .reservation .input-container i {
+            margin-right: 10px;
+            color: #666;
+        }
+
+        .reservation input,
+        .reservation textarea {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .reservation textarea {
+            resize: none;
+            height: 70px;
+        }
+
+        .reservation .btn {
+            width: 100%;
+            padding: 10px;
+            background: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .reservation .btn:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <a href="home.html" class="logo">coffee <i class="fas fa-mug-hot"></i></a>
+    </header>
+
+    <!-- RESERVASI FORM -->
+    <section class="reservation">
+        <h1>Reservasi Meja</h1>
+
+        <form id="reservation-form">
+            <div class="input-container">
+                <i class="fas fa-user"></i>
+                <input type="text" id="name" placeholder="Nama Lengkap" required>
+            </div>
+            <div class="input-container">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="email" placeholder="Email" required>
+            </div>
+            <div class="input-container">
+                <i class="fas fa-calendar-alt"></i>
+                <input type="date" id="date" required>
+            </div>
+            <div class="input-container">
+                <i class="fas fa-clock"></i>
+                <input type="time" id="time" required>
+            </div>
+            <div class="input-container">
+                <i class="fas fa-users"></i>
+                <input type="number" id="people" placeholder="Jumlah Orang" min="1" required>
+            </div>
+            <div class="input-container">
+                <i class="fas fa-sticky-note"></i>
+                <textarea id="note" placeholder="Catatan tambahan"></textarea>
+            </div>
+            <!-- Status dihapus dari UI, selalu pending -->
+            <button type="submit" class="btn">Reservasi</button>
+        </form>
+    </section>
+
+    <!-- POPUP -->
+    <div class="popup" id="popup">
+        <div class="popup-content">
+            <h2 id="popup-title"></h2>
+            <p id="popup-message"></p>
+            <button onclick="closePopup()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        const popup = document.getElementById("popup");
+        const popupTitle = document.getElementById("popup-title");
+        const popupMessage = document.getElementById("popup-message");
+
+        function showPopup(title, message, redirect = null) {
+            popupTitle.textContent = title;
+            popupMessage.textContent = message;
+            popup.style.display = "flex";
+            popup.querySelector("button").onclick = function () {
+                closePopup();
+                if (redirect) {
+                    window.location.href = redirect;
+                }
+            };
+        }
+
+        function closePopup() {
+            popup.style.display = "none";
+        }
+
+        document.getElementById("reservation-form").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const data = {
+                name: document.getElementById("name").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                date: document.getElementById("date").value,
+                time: document.getElementById("time").value,
+                people: parseInt(document.getElementById("people").value),
+                note: document.getElementById("note").value.trim(),
+                status: "pending" // selalu pending
+            };
+
+            if (!data.name || !data.email || !data.date || !data.time || !data.people) {
+                showPopup("⚠️ Error", "Harap isi semua field yang wajib.");
+                return;
+            }
+
+            fetch("http://localhost:8000/api/reservasi_user.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data),
+            })
+                .then((response) => response.json())
+                .then((res) => {
+                    if (res.success) {
+                        // Simpan data ke localStorage untuk struk
+                        const reservasiData = {
+                            id: res.id || new Date().getTime(),
+                            ...data
+                        };
+                        localStorage.setItem("reservasiData", JSON.stringify(reservasiData));
+
+                        // Redirect ke halaman struk
+                        window.location.href = "struck.html";
+                    } else {
+                        showPopup("❌ Gagal", res.error || "Terjadi kesalahan");
+                    }
+                })
+                .catch((error) => {
+                    console.error("Fetch Error:", error);
+                    showPopup("🚨 Koneksi Error", "Tidak bisa terhubung ke server.");
+                });
+        });
+    </script>
+</body>
+
+</html>

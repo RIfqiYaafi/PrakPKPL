@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Struk Reservasi - Coffee Shop</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .receipt {
+            background: #fff;
+            max-width: 400px;
+            margin: auto;
+            padding: 20px;
+            border: 2px dashed #333;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .receipt h2 {
+            text-align: center;
+            margin: 0 0 10px;
+        }
+
+        .receipt p {
+            margin: 6px 0;
+            font-size: 14px;
+        }
+
+        .receipt .line {
+            border-top: 1px dashed #333;
+            margin: 10px 0;
+        }
+
+        .receipt .footer {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 10px;
+            color: #666;
+        }
+
+        .btn-print,
+        .btn-home {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            background: #28a745;
+            color: #fff;
+            text-align: center;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-print:hover,
+        .btn-home:hover {
+            background: #218838;
+        }
+
+        .btn-home {
+            background: #007bff;
+        }
+
+        .btn-home:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="receipt" id="receipt">
+        <h2>☕ Coffee Shop</h2>
+        <p><strong>ID Reservasi:</strong> <span id="res-id"></span></p>
+        <div class="line"></div>
+        <p><strong>Nama:</strong> <span id="res-name"></span></p>
+        <p><strong>Email:</strong> <span id="res-email"></span></p>
+        <p><strong>Tanggal:</strong> <span id="res-date"></span></p>
+        <p><strong>Waktu:</strong> <span id="res-time"></span></p>
+        <p><strong>Jumlah Orang:</strong> <span id="res-people"></span></p>
+        <p><strong>Catatan:</strong> <span id="res-note"></span></p>
+        <p><strong>Status:</strong> <span id="res-status"></span></p>
+        <div class="line"></div>
+        <p class="footer">Terima kasih sudah reservasi di Coffee Shop!<br>
+            Tunjukkan struk ini saat datang.</p>
+        <button class="btn-print" onclick="window.print()">🖨 Cetak Struk</button>
+        <button class="btn-home" onclick="window.location.href='home.html'">🏠 Kembali ke Home</button>
+    </div>
+
+    <script>
+        // Ambil data dari localStorage
+        const data = JSON.parse(localStorage.getItem("reservasiData"));
+
+        if (data) {
+            document.getElementById("res-id").textContent = data.id;
+            document.getElementById("res-name").textContent = data.name;
+            document.getElementById("res-email").textContent = data.email;
+            document.getElementById("res-date").textContent = data.date;
+            document.getElementById("res-time").textContent = data.time;
+            document.getElementById("res-people").textContent = data.people;
+            document.getElementById("res-note").textContent = data.note || "-";
+            document.getElementById("res-status").textContent = data.status;
+        } else {
+            document.getElementById("receipt").innerHTML = "<p>Data reservasi tidak ditemukan.</p>";
+        }
+    </script>
+</body>
+
+</html>

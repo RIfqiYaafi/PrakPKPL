@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Coffee Shop</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        /* ================== Global ================== */
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            margin: 0;
+            color: #333;
+            display: flex;
+            min-height: 100vh;
+            background: #f3f4f6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ================== Navbar ================== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: #2c3e50;
+            display: flex;
+            align-items: center;
+            padding-left: 20px;
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        .navbar h1 {
+            font-size: 20px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar h1 i {
+            margin-right: 10px;
+        }
+
+        /* ================== Sidebar ================== */
+        .sidebar {
+            width: 220px;
+            background: #2c3e50;
+            color: #fff;
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 2px 0 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-menu {
+            padding-top: 60px;
+        }
+
+        .sidebar-menu ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu ul li {
+            padding: 15px 20px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.2s;
+        }
+
+        .sidebar-menu ul li:hover,
+        .sidebar-menu ul li.active {
+            background: #28a745;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+        }
+
+        .sidebar-footer .logout-btn {
+            width: 100%;
+            background: #dc3545;
+            border: none;
+            color: #fff;
+            padding: 10px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .sidebar-footer .logout-btn:hover {
+            background: #a71d2a;
+        }
+
+        /* ================== Content ================== */
+        .content {
+            margin-left: 220px;
+            padding: 80px 20px 20px 20px;
+            flex: 1;
+        }
+
+        h2 {
+            font-size: 22px;
+            margin: 20px 0 15px;
+            color: #2c3e50;
+            border-left: 5px solid #28a745;
+            padding-left: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        th,
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        th {
+            background: #28a745;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        tr:hover td {
+            background: #f9fafb;
+        }
+
+        button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #fff;
+            font-size: 13px;
+            transition: 0.2s;
+            margin: 2px;
+        }
+
+        .approve {
+            background: #007bff;
+        }
+
+        .approve:hover {
+            background: #0056b3;
+        }
+
+        .delete {
+            background: #dc3545;
+        }
+
+        .delete:hover {
+            background: #a71d2a;
+        }
+
+        .edit {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .edit:hover {
+            background: #e0a800;
+        }
+
+        .status-pending {
+            color: #d39e00;
+            font-weight: bold;
+        }
+
+        .status-approved {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        form input,
+        form textarea,
+        form select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        form button {
+            margin-top: 10px;
+            background: #28a745;
+        }
+
+        img.menu-img {
+            width: 50px;
+            border-radius: 4px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background: #fff;
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .close {
+            float: right;
+            font-size: 20px;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <h1><i class="fas fa-coffee"></i>Admin Kopi Pean</h1>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <!-- Menu utama -->
+        <div class="sidebar-menu">
+            <ul>
+                <li class="active" onclick="showPage('reservasi', this)">📅 Reservasi</li>
+                <li onclick="showPage('menu', this)">🍽️ Menu</li>
+            </ul>
+        </div>
+
+        <!-- Footer / logout -->
+        <div class="sidebar-footer">
+            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <!-- Halaman Reservasi -->
+        <div id="page-reservasi" class="page">
+            <h2><i class="fas fa-calendar-check"></i> Daftar Reservasi</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama</th>
+                        <th>Email</th>
+                        <th>Tanggal</th>
+                        <th>Waktu</th>
+                        <th>Jumlah Orang</th>
+                        <th>Catatan</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="reservation-table">
+                    <tr>
+                        <td colspan="9">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Halaman Menu -->
+        <div id="page-menu" class="page" style="display:none">
+            <h2><i class="fas fa-utensils"></i> Manajemen Menu</h2>
+            <form id="menuForm">
+                <input type="hidden" id="menuId">
+                <input type="text" id="name" placeholder="Nama Menu" required>
+                <textarea id="description" placeholder="Deskripsi"></textarea>
+                <input type="number" id="price" placeholder="Harga" required>
+                <label>Gambar (unggah atau gunakan URL):</label>
+                <input type="file" id="imageFile" accept="image/*">
+                <input type="text" id="image" placeholder="URL Gambar (opsional)">
+                <select id="category_id" required>
+                    <option value="">-- Pilih Kategori --</option>
+                    <option value="1">Minuman</option>
+                    <option value="2">Makanan</option>
+                    <option value="3">Snack</option>
+                    <option value="4">Dessert</option>
+                </select>
+                <button type="submit"><i class="fas fa-save"></i> Simpan</button>
+            </form>
+            <table id="menuTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama</th>
+                        <th>Deskripsi</th>
+                        <th>Harga</th>
+                        <th>Gambar</th>
+                        <th>Kategori</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const RESERVASI_API = "api/admin_reservation.php";
+        const MENU_API = "api/admin_menu.php";
+        const categories = { 1: "Minuman", 2: "Makanan", 3: "Snack", 4: "Dessert" };
+
+        function showPage(page, el) {
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            document.getElementById('page-' + page).style.display = 'block';
+            document.querySelectorAll('.sidebar ul li').forEach(li => li.classList.remove('active'));
+            if (el) el.classList.add('active');
+        }
+
+        function logout() { window.location.href = "home.html"; }
+
+        // ================== RESERVASI ==================
+        async function loadReservations() {
+            try {
+                const res = await fetch(`${RESERVASI_API}?action=get`);
+                const data = await res.json();
+                const tbody = document.getElementById('reservation-table');
+                tbody.innerHTML = '';
+                if (data.success && data.data.length > 0) {
+                    data.data.forEach(r => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `<td>${r.id}</td><td>${r.name}</td><td>${r.email}</td>
+                        <td>${r.date}</td><td>${r.time}</td><td>${r.people}</td>
+                        <td>${r.note || '-'}</td><td class="status-${r.status}">${r.status}</td>
+                        <td>
+                            <button class="edit" onclick="editReservation(${r.id})"><i class="fas fa-edit"></i> Edit</button>
+                            ${r.status === 'pending' ? `<button class="approve" onclick="approveReservation(${r.id})"><i class="fas fa-check"></i> Approve</button>` : ''}
+                            <button class="delete" onclick="deleteReservation(${r.id})"><i class="fas fa-trash"></i> Delete</button>
+                        </td>`;
+                        tbody.appendChild(tr);
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="9">Belum ada reservasi</td></tr>';
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById('reservation-table').innerHTML = '<tr><td colspan="9">Gagal memuat data</td></tr>';
+            }
+        }
+
+        // ================== MENU ==================
+        async function loadMenu() {
+            try {
+                const res = await fetch(MENU_API);
+                const data = await res.json();
+                const tbody = document.querySelector("#menuTable tbody");
+                tbody.innerHTML = "";
+                if (data.success) {
+                    data.data.forEach(item => {
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `<td>${item.id}</td><td>${item.name}</td><td>${item.description}</td><td>${item.price}</td>
+                                        <td><img class="menu-img" src="${item.image}" alt="${item.name}"></td>
+                                        <td>${categories[item.category_id] || "Lainnya"}</td>
+                                        <td>
+                                            <button class="edit" onclick="editMenu(${item.id},'${item.name}','${item.description}',${item.price},'${item.image}',${item.category_id})">Edit</button>
+                                            <button class="delete" onclick="deleteMenu(${item.id})">Hapus</button>
+                                        </td>`;
+                        tbody.appendChild(tr);
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="7">Belum ada menu</td></tr>';
+                }
+            } catch (err) {
+                console.error(err);
+                document.querySelector("#menuTable tbody").innerHTML = '<tr><td colspan="7">Gagal memuat data</td></tr>';
+            }
+        }
+
+        document.getElementById("menuForm").addEventListener("submit", async e => {
+            e.preventDefault();
+            const id = document.getElementById("menuId").value;
+            const name = document.getElementById("name").value.trim();
+            const description = document.getElementById("description").value.trim();
+            const price = document.getElementById("price").value.trim();
+            const category_id = document.getElementById("category_id").value;
+            const fileInput = document.getElementById("imageFile");
+            const urlInput = document.getElementById("image").value.trim();
+
+            if (!name || !price) {
+                alert("Nama dan harga wajib diisi");
+                return;
+            }
+
+            let options;
+            if (fileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append("name", name);
+                formData.append("description", description);
+                formData.append("price", price);
+                formData.append("category_id", category_id);
+                if (id) formData.append("id", id);
+                formData.append("imageFile", fileInput.files[0]);
+                options = { method: id ? "PUT" : "POST", body: formData };
+            } else if (urlInput) {
+                const body = { id, name, description, price, category_id, image: urlInput };
+                options = { method: id ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+            } else {
+                const body = { id, name, description, price, category_id };
+                options = { method: id ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+            }
+
+            try {
+                const res = await fetch(MENU_API, options);
+                const result = await res.json();
+                alert(result.message || result.error);
+            } catch (err) {
+                console.error(err);
+                alert("Terjadi kesalahan saat menyimpan menu");
+            }
+
+            document.getElementById("menuForm").reset();
+            document.getElementById("menuId").value = "";
+            loadMenu();
+        });
+
+        function editMenu(id, name, description, price, image, category_id) {
+            document.getElementById("menuId").value = id;
+            document.getElementById("name").value = name;
+            document.getElementById("description").value = description;
+            document.getElementById("price").value = price;
+            document.getElementById("image").value = image;
+            document.getElementById("category_id").value = category_id;
+        }
+
+        async function deleteMenu(id) {
+            if (!confirm("Yakin hapus menu ini?")) return;
+            try {
+                const res = await fetch(MENU_API, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+                const result = await res.json();
+                alert(result.message || result.error);
+                loadMenu();
+            } catch (err) {
+                console.error(err);
+                alert("Terjadi kesalahan saat menghapus menu");
+            }
+        }
+
+        // Inisialisasi halaman
+        loadReservations();
+        loadMenu();
+    </script>
+</body>
+
+</html>
